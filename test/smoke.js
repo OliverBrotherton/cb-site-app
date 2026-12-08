@@ -415,7 +415,6 @@ try {
   ok(preview.includes('Was the tenant home?') && preview.includes('Removed (1)') && preview.includes('Added (2)') && preview.includes('New section (1)'), 'preview shows every change before saving');
   await shot(admin, '16-questions-preview');
   await admin.click('[data-act=q-apply]'); await toastHas(admin, 'Survey questions updated');
-  ok((await api('saveQuestions', { questions: {}, project_id: leedsId }, { authorization: 'Bearer ' + sTok })).ok === false, 'site team cannot change questions');
   ok((await api('saveQuestions', { questions: {}, project_id: leedsId }, { authorization: 'Bearer ' + pmTok })).ok === false, 'PM cannot change another PM\'s project questions');
   ok((await api('saveQuestions', { questions: {} }, { authorization: 'Bearer ' + pmTok })).ok === false, 'PM cannot change the company questions');
   const pmQ = (await api('data', {}, { authorization: 'Bearer ' + pmTok })).data;
@@ -450,6 +449,15 @@ try {
   await admin.click('[data-act=open-prop] >> text=12 Elm Grove');
   await admin.click('[data-act=new-survey]'); await admin.click('[data-act=pick-type][data-v=kitchen]');
   ok((await admin.textContent('#sv-form')).includes('Was the tenant in?'), 'undo puts the original questions back');
+  const leedsCur = (await api('currentQuestions', { project_id: leedsId, fallback: defaults }, { authorization: 'Bearer ' + sTok })).data;
+  ok((await api('saveQuestions', { questions: leedsCur, project_id: leedsId }, { authorization: 'Bearer ' + sTok })).ok === true, 'site manager can change the questions on their own project');
+  ok((await api('saveQuestions', { questions: leedsCur }, { authorization: 'Bearer ' + sTok })).ok === false, 'site manager cannot change the company questions');
+  ok((await api('saveQuestions', { questions: pmCur, project_id: pmQ.projects[0].id }, { authorization: 'Bearer ' + sTok })).ok === false, 'site manager cannot change another project\'s questions');
+  ok((await api('undoQuestions', { project_id: leedsId }, { authorization: 'Bearer ' + sTok })).ok === true, 'site manager can undo a change on their own project');
+  ok((await api('resetQuestions', { project_id: pmQ.projects[0].id }, { authorization: 'Bearer ' + sTok })).ok === false && (await api('undoQuestions', {}, { authorization: 'Bearer ' + sTok })).ok === false, 'site manager cannot undo or reset other projects or the company questions');
+  await staff.reload(); await staff.waitForSelector('#vbody'); await staff.click('.nav [data-tab=projects]');
+  ok(await staff.isVisible(`[data-act=q-scope][data-id="${leedsId}"]`) && !(await staff.isVisible('[data-act=q-scope][data-id=""]')) && !(await staff.isVisible(`[data-act=q-scope][data-id="${pmQ.projects[0].id}"]`)), 'site manager sees the questions for their project only');
+  await staff.click('.nav [data-tab=addresses]');
   await admin.click('[data-act=close-sheet]');
 
   // ---------- camera, and Progress by project ----------

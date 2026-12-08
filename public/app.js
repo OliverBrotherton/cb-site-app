@@ -529,13 +529,14 @@ function projectsBody(){
     const props=[...S.props.values()].filter(p=>p.project_id===pr.id);const ids=new Set(props.map(p=>p.id));
     const open=[...S.snags.values()].filter(s=>ids.has(s.property_id)&&s.status!=='closed').length;const cs=contractorsOf(pr.id);
     return`<button type="button" class="row" data-act="open-project" data-id="${pr.id}"><div class="main"><span class="t">${esc(pr.name)}</span><span class="s"><span>${props.length} address${props.length===1?'':'es'}</span><span>${cs.length} contractor${cs.length===1?'':'s'}</span>${pr.manages?`<span class="mono">PIN ${esc(pr.pin)}</span>`:''}${S.role==='admin'?`<span>${esc((S.pms.get(pr.pm_id)||{}).name||'Run by you')}</span>`:''}</span></div><div class="end">${open?`<span class="badge-snags">${open} open</span>`:''}</div><span class="chev">${I.chev}</span></button>`}).join('')}</div>`;
-  if(canManage()){
-    const mine=list.filter(pr=>pr.manages);
+  if(canManage()||S.role==='staff'){
+    // PMs: projects they run. Site managers: the projects their PIN is for (never the company questions).
+    const mine=S.role==='staff'?list:list.filter(pr=>pr.manages);
     const qs=S.questions||{};const stamp=x=>x&&x.value?`Changed ${fmtDate(x.updated_at)}${x.updated_by?' by '+esc(x.updated_by):''}`:'';
     const rows=[...(S.role==='admin'?[['','Company questions',stamp(qs.company)||'The original questions','Used on every project that hasn\'t got its own']]:[]),
       ...mine.map(pr=>{const own=(qs.projects||{})[pr.id];return[pr.id,pr.name,own&&own.value?'Own questions · '+stamp(own):'Uses the company questions','']})];
     if(rows.length)out+=`<div class="section-h"><h3>Survey questions</h3></div>
-    <p class="meta" style="margin:-8px 0 0">Change the survey questions${S.role==='admin'?' for everyone, or':''} for a project you run. Download the template, edit it in Excel, then upload it.</p>
+    <p class="meta" style="margin:-8px 0 0">Change the survey questions${S.role==='admin'?' for everyone, or':''} for ${S.role==='staff'?'your project':'a project you run'}. Download the template, edit it in Excel, then upload it.</p>
     <div class="list">${rows.map(([id,t,st,h])=>`<button type="button" class="row" data-act="q-scope" data-id="${esc(id)}"><div class="main"><span class="t">${esc(t)}</span><span class="s"><span>${st}</span>${h?`<span>${esc(h)}</span>`:''}</span></div><span class="chev">${I.chev}</span></button>`).join('')}</div>`;
   }
   if(S.role==='admin'){
@@ -667,7 +668,7 @@ const TEMPLATE_FILES=[
   ['CB Site App - Projects and Contractors Setup.xlsx','Projects & contractors setup','Gather PINs, emails and contractors before setting up a project.'],
   ['CB Works Tracker - Blank Template.xlsx','Works tracker (blank)','Set up a project\'s own tracker columns, statuses and lists. Upload it on the project in the Projects tab.']];
 const templateUrl=f=>'/templates/'+encodeURIComponent(f);
-function templatesPanel(){return`<div class="section-h"><h3>Templates</h3></div><div class="list"><button type="button" class="row" data-act="q-template"><div class="main"><span class="t">Survey questions</span><span class="s"><span>The questions ${S.projects.size===1?'this project uses':'the app is using'} now.${canManage()?' Change them on the Projects tab.':' Mark up changes and send it to your project manager.'}</span></span></div><span class="tag">Excel</span>${I.dl.replace('<svg ','<svg width="22" height="22" ')}</button>${TEMPLATE_FILES.map(([f,t,d])=>`<a class="row" href="${templateUrl(f)}" download style="text-decoration:none;color:inherit"><div class="main"><span class="t">${esc(t)}</span><span class="s"><span>${esc(d)}</span></span></div><span class="tag">Excel</span>${I.dl.replace('<svg ','<svg width="22" height="22" ')}</a>`).join('')}</div>`}
+function templatesPanel(){return`<div class="section-h"><h3>Templates</h3></div><div class="list"><button type="button" class="row" data-act="q-template"><div class="main"><span class="t">Survey questions</span><span class="s"><span>The questions ${S.projects.size===1?'this project uses':'the app is using'} now.${S.role==='contractor'?'':' Change them on the Projects tab.'}</span></span></div><span class="tag">Excel</span>${I.dl.replace('<svg ','<svg width="22" height="22" ')}</button>${TEMPLATE_FILES.map(([f,t,d])=>`<a class="row" href="${templateUrl(f)}" download style="text-decoration:none;color:inherit"><div class="main"><span class="t">${esc(t)}</span><span class="s"><span>${esc(d)}</span></span></div><span class="tag">Excel</span>${I.dl.replace('<svg ','<svg width="22" height="22" ')}</a>`).join('')}</div>`}
 
 /* ---------- survey questions upload ---------- */
 const TYPE_LABELS={yn:'Yes / No / N/A',choice:'Pick one',multi:'Tick all that apply',number:'Number',text:'Free text'};

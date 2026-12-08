@@ -81,7 +81,7 @@ Every address on the project then has an **Overview** and a **Tracker** tab, the
 The app keeps a copy of itself and of the last loaded jobs on each phone. With no signal it still opens, shows addresses and lets people raise snags (with photos), do surveys, update the tracker, log delays and asbestos checks. These wait on the phone ("1 waiting to send") and send by themselves when signal comes back. Things that need other people or the office (setting up projects, PINs, uploads) need signal. On iPhones, add the app to the home screen so the saved copy isn't cleared.
 
 ## Changing survey questions
-In the app: **Projects tab > Survey questions**. PMs can change the questions on projects they run; the admin can also change the **company questions**, which every project uses unless it has its own.
+In the app: **Projects tab > Survey questions**. PMs can change the questions on projects they run, and site managers on the project their PIN is for; the admin can also change the **company questions**, which every project uses unless it has its own.
 1. **Download template.** It's built from the questions in use right now.
 2. Change wording, answer types, options (separated by `;`) or red-flag answers in the yellow cells. Pick **Remove** to drop a question, and add new ones on the **New questions** tab.
 3. **Upload edited template.** The app lists every change, and any mistakes, before anything is saved. Tap **Apply changes**.
